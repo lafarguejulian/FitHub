@@ -7,6 +7,7 @@ import { lazy, Suspense } from 'react'
 const MusculationPage  = lazy(() => import('@/pages/MusculationPage'))
 const NutritionPage    = lazy(() => import('@/pages/NutritionPage'))
 const RecettesPage     = lazy(() => import('@/pages/RecettesPage'))
+const ImagesPage       = lazy(() => import('@/pages/ImagesPage'))
 const PlanningPage     = lazy(() => import('@/pages/PlanningPage'))
 const CoursesPage      = lazy(() => import('@/pages/CoursesPage'))
 const SantePage        = lazy(() => import('@/pages/SantePage'))
@@ -28,6 +29,7 @@ const PAGES = {
   muscu:     <Suspense fallback={<PageLoader />}><MusculationPage /></Suspense>,
   nutrition: <Suspense fallback={<PageLoader />}><NutritionPage /></Suspense>,
   recettes:  <Suspense fallback={<PageLoader />}><RecettesPage /></Suspense>,
+  images:    <Suspense fallback={<PageLoader />}><ImagesPage /></Suspense>,
   planning:  <Suspense fallback={<PageLoader />}><PlanningPage /></Suspense>,
   courses:   <Suspense fallback={<PageLoader />}><CoursesPage /></Suspense>,
   sante:     <Suspense fallback={<PageLoader />}><SantePage /></Suspense>,

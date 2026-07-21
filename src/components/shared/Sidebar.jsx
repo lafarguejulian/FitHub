@@ -8,6 +8,7 @@ const NAV = [
   { section: 'Nutrition' },
   { id: 'nutrition', icon: 'ti-salad',             label: 'Suivi macros' },
   { id: 'recettes',  icon: 'ti-tools-kitchen-2',   label: 'Recettes IA' },
+  { id: 'images',    icon: 'ti-photo-ai',          label: 'Images IA' },
   { id: 'planning',  icon: 'ti-calendar-week',     label: 'Planning' },
   { id: 'courses',   icon: 'ti-shopping-cart',     label: 'Courses' },
   { section: 'Santé' },

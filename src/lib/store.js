@@ -9,7 +9,7 @@ export const useStore = create((set, get) => ({
   setProfil: (profil) => set({ profil }),
 
   // ── Navigation ────────────────────────────────────────────────────────────
-  page: 'dashboard', // dashboard | muscu | seance | nutrition | planning | courses | sante
+  page: 'dashboard', // dashboard | muscu | seance | nutrition | recettes | images | planning | courses | sante
   setPage: (page) => set({ page }),
 
   // ── Dashboard data ────────────────────────────────────────────────────────

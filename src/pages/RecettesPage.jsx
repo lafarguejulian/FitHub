@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Card, SectionLabel, Pill, AddButton } from '@/components/shared/UI'
+import { genererImage, promptRecette, nanoBananaReady } from '@/lib/nanobanana'
 
 const RECETTES_DEMO = [
   { emoji: '🍗', bg: '#FFF3E0', nom: 'Bowl poulet · quinoa · avocat', cal: 680, p: 52, g: 68, l: 18 },
@@ -18,6 +19,8 @@ export default function RecettesPage() {
   const [loading, setLoading] = useState(false)
   const [recetteDetail, setRecetteDetail] = useState(null)
   const [recettes, setRecettes] = useState(RECETTES_DEMO)
+  // Suivi du chargement des photos, indexé par nom de recette.
+  const [imgLoading, setImgLoading] = useState({})
 
   async function genererRecettes() {
     setLoading(true)
@@ -43,11 +46,28 @@ Réponds UNIQUEMENT en JSON valide, sans texte avant ou après :
       const data = await res.json()
       const text = data.content?.[0]?.text || '[]'
       const parsed = JSON.parse(text.replace(/```json|```/g, '').trim())
-      setRecettes(parsed.map(r => ({ ...r, bg: '#F2F2F7' })))
+      const nouvelles = parsed.map(r => ({ ...r, bg: '#F2F2F7' }))
+      setRecettes(nouvelles)
+      // Illustre automatiquement chaque recette avec Nano Banana (en parallèle).
+      if (nanoBananaReady) nouvelles.forEach(r => genererPhoto(r.nom))
     } catch (e) {
       console.error(e)
     }
     setLoading(false)
+  }
+
+  // Génère (ou régénère) la photo d'une recette via Nano Banana.
+  async function genererPhoto(nom) {
+    if (imgLoading[nom]) return
+    setImgLoading(s => ({ ...s, [nom]: true }))
+    try {
+      const img = await genererImage(promptRecette(nom))
+      setRecettes(rs => rs.map(r => (r.nom === nom ? { ...r, img } : r)))
+      setRecetteDetail(d => (d && d.nom === nom ? { ...d, img } : d))
+    } catch (e) {
+      console.error(e)
+    }
+    setImgLoading(s => ({ ...s, [nom]: false }))
   }
 
   return (
@@ -106,8 +126,31 @@ Réponds UNIQUEMENT en JSON valide, sans texte avant ou après :
                          hover:border-info transition-colors"
               onClick={() => setRecetteDetail(r)}
             >
-              <div className="h-16 flex items-center justify-center text-3xl" style={{ background: r.bg }}>
-                {r.emoji || '🍽️'}
+              <div className="relative h-24 flex items-center justify-center text-3xl overflow-hidden" style={{ background: r.bg }}>
+                {r.img ? (
+                  <img src={r.img} alt={r.nom} className="w-full h-full object-cover" />
+                ) : (
+                  r.emoji || '🍽️'
+                )}
+
+                {/* Overlay de chargement de la photo */}
+                {imgLoading[r.nom] && (
+                  <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  </div>
+                )}
+
+                {/* Bouton « générer photo » si pas encore d'image */}
+                {nanoBananaReady && !r.img && !imgLoading[r.nom] && (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); genererPhoto(r.nom) }}
+                    title="Générer une photo (Nano Banana)"
+                    className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-white/90 shadow
+                               flex items-center justify-center text-purple hover:bg-white transition-colors"
+                  >
+                    <i className="ti ti-camera-ai text-xs" aria-hidden="true" />
+                  </button>
+                )}
               </div>
               <div className="p-2.5">
                 <div className="text-xs font-medium mb-1.5 leading-tight">{r.nom}</div>
@@ -135,6 +178,35 @@ Réponds UNIQUEMENT en JSON valide, sans texte avant ou après :
               <i className="ti ti-x text-lg" aria-hidden="true" />
             </button>
           </div>
+
+          {/* Photo de la recette (Nano Banana) */}
+          {(recetteDetail.img || nanoBananaReady) && (
+            <div className="relative mb-3 rounded-sf overflow-hidden border border-sf-sep bg-sf-bg
+                            aspect-video flex items-center justify-center">
+              {recetteDetail.img ? (
+                <img src={recetteDetail.img} alt={recetteDetail.nom} className="w-full h-full object-cover" />
+              ) : (
+                <div className="text-4xl">{recetteDetail.emoji || '🍽️'}</div>
+              )}
+
+              {imgLoading[recetteDetail.nom] && (
+                <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
+                  <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                </div>
+              )}
+
+              {nanoBananaReady && !imgLoading[recetteDetail.nom] && (
+                <button
+                  onClick={() => genererPhoto(recetteDetail.nom)}
+                  className="absolute bottom-1.5 right-1.5 flex items-center gap-1 px-2 py-1 rounded-lg
+                             bg-white/90 shadow text-purple text-[10px] font-medium hover:bg-white transition-colors"
+                >
+                  <i className="ti ti-camera-ai text-xs" aria-hidden="true" />
+                  {recetteDetail.img ? 'Régénérer' : 'Générer une photo'}
+                </button>
+              )}
+            </div>
+          )}
           {recetteDetail.ingredients && (
             <>
               <div className="sf-lbl">Ingrédients</div>
